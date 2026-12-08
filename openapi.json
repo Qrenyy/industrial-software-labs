@@ -1,0 +1,474 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Музыкальный каталог",
+    "version": "1.0.0",
+    "description": "Контракт учебного каталога на основе метаданных треков и пользовательских плейлистов."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Базовый путь планируемого API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Треки"
+    },
+    {
+      "name": "Плейлисты"
+    }
+  ],
+  "paths": {
+    "/tracks": {
+      "get": {
+        "tags": [
+          "Треки"
+        ],
+        "operationId": "listTracks",
+        "summary": "Вывести каталог треков",
+        "responses": {
+          "200": {
+            "description": "Треки по возрастанию ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Track"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "title": "Beacon",
+                    "artist": "North Station",
+                    "genre": "ambient",
+                    "durationSeconds": 174
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tracks/search": {
+      "get": {
+        "tags": [
+          "Треки"
+        ],
+        "operationId": "searchTracks",
+        "summary": "Найти треки по названию или исполнителю",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Подстрока без учёта регистра. Пробелы по краям удаляются.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "example": "station"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Совпадения по возрастанию ID или пустой массив",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Track"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "title": "Beacon",
+                    "artist": "North Station",
+                    "genre": "ambient",
+                    "durationSeconds": 174
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Введите непустую строку поиска"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/playlists": {
+      "get": {
+        "tags": [
+          "Плейлисты"
+        ],
+        "operationId": "listPlaylists",
+        "summary": "Вывести плейлисты",
+        "responses": {
+          "200": {
+            "description": "Плейлисты по возрастанию ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Playlist"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "Избранное",
+                    "tracks": [
+                      {
+                        "id": 1,
+                        "title": "Beacon",
+                        "artist": "North Station",
+                        "genre": "ambient",
+                        "durationSeconds": 174
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Плейлисты"
+        ],
+        "operationId": "createPlaylist",
+        "summary": "Создать пустой плейлист",
+        "requestBody": {
+          "required": true,
+          "description": "Название плейлиста",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPlaylist"
+              },
+              "example": {
+                "name": "Избранное"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Плейлист создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Playlist"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Избранное",
+                  "tracks": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректное название",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Введите название плейлиста"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/playlists/{playlistId}": {
+      "parameters": [
+        {
+          "name": "playlistId",
+          "in": "path",
+          "required": true,
+          "description": "ID плейлиста",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "example": 1
+        }
+      ],
+      "get": {
+        "tags": [
+          "Плейлисты"
+        ],
+        "operationId": "getPlaylist",
+        "summary": "Получить плейлист и его треки",
+        "responses": {
+          "200": {
+            "description": "Плейлист в порядке добавления треков",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Playlist"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Избранное",
+                  "tracks": [
+                    {
+                      "id": 1,
+                      "title": "Beacon",
+                      "artist": "North Station",
+                      "genre": "ambient",
+                      "durationSeconds": 174
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Плейлист не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Плейлист не найден"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/playlists/{playlistId}/tracks": {
+      "parameters": [
+        {
+          "name": "playlistId",
+          "in": "path",
+          "required": true,
+          "description": "ID плейлиста",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "example": 1
+        }
+      ],
+      "post": {
+        "tags": [
+          "Плейлисты"
+        ],
+        "operationId": "addPlaylistTrack",
+        "summary": "Добавить трек в конец плейлиста",
+        "requestBody": {
+          "required": true,
+          "description": "ID существующего трека",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPlaylistTrack"
+              },
+              "example": {
+                "trackId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Обновлённый плейлист",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Playlist"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Избранное",
+                  "tracks": [
+                    {
+                      "id": 1,
+                      "title": "Beacon",
+                      "artist": "North Station",
+                      "genre": "ambient",
+                      "durationSeconds": 174
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный ID трека",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "ID трека должен быть положительным целым числом"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Трек или плейлист не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Трек не найден"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Трек уже добавлен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Трек уже есть в плейлисте"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Track": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "artist",
+          "genre",
+          "durationSeconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "artist": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "genre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Playlist": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "tracks"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Track"
+            },
+            "description": "В порядке добавления, без повторяющихся ID."
+          }
+        }
+      },
+      "NewPlaylist": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "NewPlaylistTrack": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trackId"
+        ],
+        "properties": {
+          "trackId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
