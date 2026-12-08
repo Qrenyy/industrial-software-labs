@@ -1,0 +1,60 @@
+name: Verify lab submissions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify.yml]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab-03
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install -r requirements.txt
+          python -m coverage run --branch -m unittest discover -v
+          python -m coverage report -m --include='*main.py' --fail-under=90
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab-04
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
+          python -m behave
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab-07
+      - name: Start PostgreSQL and API
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose up --build -d --wait
+      - name: Verify catalogue and persistence
+        run: |
+          base=http://127.0.0.1:8080
+          curl -fsS "$base/health" | jq -e '.status == "ok"'
+          curl -fsS -H 'Content-Type: application/json' -d '{"title":"Beacon","artist":"North Station","genre":"ambient"}' "$base/tracks" | jq -e '.id > 0'
+          curl -fsS "$base/tracks?artist=station&genre=ambient" | jq -e 'length == 1 and .[0].title == "Beacon"'
+          curl -fsS "$base/tracks?genre=rock" | jq -e 'length == 0'
+          docker compose down
+          docker compose up -d --wait
+          curl -fsS "$base/tracks?genre=ambient" | jq -e 'length == 1'
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
