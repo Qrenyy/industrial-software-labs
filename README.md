@@ -1,16 +1,19 @@
-# Инструменты поддержки промышленной разработки ПО
+# Лабораторная № 4 · Unit и BDD
 
-Лабораторные работы № 2–9 · вариант 18 · Кохановкий А. А.
+**Кохановкий А. А. · Вариант 18 · Игровой инвентарь**
 
-| Работа | Ветка | Тема варианта |
-|---|---|---|
-| 2 · Scrum, Kanban и XP | [lab-02](https://github.com/Qrenyy/industrial-software-labs/tree/lab-02) | Музыкальный стриминг |
-| 3 · Юнит-тесты и покрытие | [lab-03](https://github.com/Qrenyy/industrial-software-labs/tree/lab-03) | Тайм-трекер |
-| 4 · Unit и BDD | [lab-04](https://github.com/Qrenyy/industrial-software-labs/tree/lab-04) | Игровой инвентарь |
-| 5 · Git и слияние | [lab-05](https://github.com/Qrenyy/industrial-software-labs/tree/lab-05) | Локализация записи в спортзал |
-| 6 · CI/CD | [lab-06](https://github.com/Qrenyy/industrial-software-labs/tree/lab-06) | Система бейджей |
-| 7 · Docker Compose | [lab-07](https://github.com/Qrenyy/industrial-software-labs/tree/lab-07) | Музыкальный каталог на PostgreSQL |
-| 8 · Markdown и OpenAPI | [lab-08](https://github.com/Qrenyy/industrial-software-labs/tree/lab-08) | Метаданные треков и избранное |
-| 9 · AI-инструменты | [lab-09](https://github.com/Qrenyy/industrial-software-labs/tree/lab-09) | Плейлист треков |
+Инвентарь хранит количество предметов по их именам. Нужно добавлять и удалять предметы, узнавать количество и проверять заполненность по суммарному числу предметов. Попытка удалить больше имеющегося вызывает `ValueError`.
 
-Для локальной работы выберите ветку командой `git switch lab-03`, подставив нужный номер. Постановка, исходники и команды проверки каждой работы находятся в корне её ветки.
+Количество в операции положительное. При удалении последнего предмета его запись исчезает, а `count` для отсутствующего предмета возвращает 0. Заполненность наступает при достижении вместимости и сохраняется при её превышении.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -v
+python -m behave
+```
+
+## Red → Green → Refactor
+
+1. **Red.** В тесте `test_remove_too_many_does_not_change_inventory` из двух зелий запрашиваем три. Каркас не выбрасывает `ValueError`, поэтому проверка падает.
+2. **Green.** `remove_item` сравнивает доступное количество с запрошенным перед изменением словаря. Добавлены проверки нулевого остатка и заполнения ровно до лимита.
+3. **Refactor.** Проверку положительного количества вынесли в одну функцию и вызвали перед изменением словаря в обеих операциях. Публичные сигнатуры и условия BDD сохранены.

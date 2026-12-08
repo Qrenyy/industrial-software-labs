@@ -1,12 +1,15 @@
-def add_item(inv: dict[str, int], item: str, qty: int = 1) -> None:
+def _require_positive_quantity(qty: int) -> None:
     if qty <= 0:
         raise ValueError("quantity must be positive")
+
+
+def add_item(inv: dict[str, int], item: str, qty: int = 1) -> None:
+    _require_positive_quantity(qty)
     inv[item] = count(inv, item) + qty
 
 
 def remove_item(inv: dict[str, int], item: str, qty: int = 1) -> None:
-    if qty <= 0:
-        raise ValueError("quantity must be positive")
+    _require_positive_quantity(qty)
     remaining = count(inv, item) - qty
     if remaining < 0:
         raise ValueError("not enough items")
