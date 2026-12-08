@@ -1,6 +1,6 @@
 {
   "booking.title": "Запись в спортзал",
-  "booking.submit": "ОК",
-  "booking.cancel": "Отмена записи",
+  "booking.submit": "Подтвердить бронирование",
+  "booking.cancel": "Отменить визит",
   "booking.unavailable": "Это время уже занято. Выберите другое."
 }
