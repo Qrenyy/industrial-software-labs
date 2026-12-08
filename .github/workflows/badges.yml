@@ -1,0 +1,32 @@
+name: Badge tests and delivery
+
+on:
+  push:
+    branches: [lab-06, "work/lab-06/**"]
+  pull_request:
+    branches: [main, lab-06]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-deliver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -v
+      - name: Generate the delivery artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/lab-06'
+        run: python deploy.py
+      - name: Upload badge catalogue
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/lab-06'
+        uses: actions/upload-artifact@v4
+        with:
+          name: badge-catalogue
+          path: public/badges.json
+          if-no-files-found: error

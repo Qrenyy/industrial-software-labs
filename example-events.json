@@ -1,0 +1,8 @@
+[
+  {"kind": "lab_submitted", "id": "lab-02"},
+  {"kind": "lab_submitted", "id": "lab-03"},
+  {"kind": "review_helped", "id": "review-a"},
+  {"kind": "review_helped", "id": "review-b"},
+  {"kind": "review_helped", "id": "review-c"},
+  {"kind": "review_helped", "id": "review-c"}
+]

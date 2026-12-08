@@ -1,16 +1,21 @@
-# Инструменты поддержки промышленной разработки ПО
+# Лабораторная № 6 · CI/CD
 
-Лабораторные работы № 2–9 · вариант 18 · Кохановкий А. А.
+**Кохановкий А. А. · Вариант 18 · Система бейджей достижений**
 
-| Работа | Ветка | Тема варианта |
-|---|---|---|
-| 2 · Scrum, Kanban и XP | [lab-02](https://github.com/Qrenyy/industrial-software-labs/tree/lab-02) | Музыкальный стриминг |
-| 3 · Юнит-тесты и покрытие | [lab-03](https://github.com/Qrenyy/industrial-software-labs/tree/lab-03) | Тайм-трекер |
-| 4 · Unit и BDD | [lab-04](https://github.com/Qrenyy/industrial-software-labs/tree/lab-04) | Игровой инвентарь |
-| 5 · Git и слияние | [lab-05](https://github.com/Qrenyy/industrial-software-labs/tree/lab-05) | Локализация записи в спортзал |
-| 6 · CI/CD | [lab-06](https://github.com/Qrenyy/industrial-software-labs/tree/lab-06) | Система бейджей |
-| 7 · Docker Compose | [lab-07](https://github.com/Qrenyy/industrial-software-labs/tree/lab-07) | Музыкальный каталог на PostgreSQL |
-| 8 · Markdown и OpenAPI | [lab-08](https://github.com/Qrenyy/industrial-software-labs/tree/lab-08) | Метаданные треков и избранное |
-| 9 · AI-инструменты | [lab-09](https://github.com/Qrenyy/industrial-software-labs/tree/lab-09) | Плейлист треков |
+По списку учебных событий вычисляется список заслуженных бейджей. Первая сдача, пять разных сдач и помощь в трёх разных ревью дают три независимых достижения. Повторная доставка события с тем же типом и ID не влияет на результат. Порядок выдачи задан порядком правил.
 
-Для локальной работы выберите ветку командой `git switch lab-03`, подставив нужный номер. Постановка, исходники и команды проверки каждой работы находятся в корне её ветки.
+## Локальный запуск
+
+```bash
+python -m unittest discover -v
+python deploy.py
+python -m json.tool public/badges.json
+```
+
+На демонстрационных данных результат содержит `first-lab` и `review-helper`. Скрипт принимает `--events` и `--output` для пользовательского файла и места выгрузки.
+
+## Пайплайн
+
+GitHub Actions запускает модульные тесты на push в `lab-06` или её дочернюю ветку, а также на pull request в `main` или `lab-06`, когда коммит содержит workflow. Ошибка теста завершает job с ошибкой. Упрощённый деплой запускается после зелёных тестов на `lab-06` при push или ручном запуске и публикует JSON как артефакт `badge-catalogue`. Ветка `lab-06` служит точкой доставки для этой работы, общая `main` содержит оглавление.
+
+Для проверки откройте GitHub → **Actions → Badge tests and delivery** и выберите прогон ветки `lab-06`. В разделе **Artifacts** доступен каталог бейджей после успешного шага публикации.
