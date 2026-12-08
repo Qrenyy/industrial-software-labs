@@ -1,0 +1,13 @@
+# main.py
+def add_item(inv: dict[str, int], item: str, qty: int = 1) -> None:
+    ...
+
+def remove_item(inv: dict[str, int], item: str, qty: int = 1) -> None:
+    ...
+
+def count(inv: dict[str, int], item: str) -> int:
+    ...
+
+def is_full(inv: dict[str, int], capacity: int) -> bool:
+    """Сумма qty >= capacity."""
+    ...
